@@ -12,20 +12,23 @@ import { Link } from 'react-router-dom';
 const MyAccount = () => {
   const { user, token } = useContext(AuthContext);
   const [orders, setOrders] = useState([]);
+  const [servers, setServers] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchOrders();
+    fetchData();
   }, []);
 
-  const fetchOrders = async () => {
+  const fetchData = async () => {
     try {
-      const res = await axios.get(`${API}/orders/my`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setOrders(res.data);
+      const [ordersRes, serversRes] = await Promise.all([
+        axios.get(`${API}/orders/my`, { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(`${API}/servers/my`, { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      setOrders(ordersRes.data);
+      setServers(serversRes.data);
     } catch (error) {
-      toast.error('Eroare la încărcarea comenzilor');
+      toast.error('Eroare la încărcarea datelor');
     } finally {
       setLoading(false);
     }
