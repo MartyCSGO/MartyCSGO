@@ -4,8 +4,10 @@ import { API, AuthContext } from '../App';
 import { Card } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
-import { User, Server, Package } from 'lucide-react';
+import { User, Server, Package, Wallet, Share2, Settings } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const MyAccount = () => {
   const { user, token } = useContext(AuthContext);
