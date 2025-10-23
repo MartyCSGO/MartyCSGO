@@ -71,6 +71,10 @@ function App() {
             <Route path="/my-account" element={user ? <MyAccount /> : <Navigate to="/" />} />
             <Route path="/tickets" element={user ? <Tickets /> : <Navigate to="/" />} />
             <Route path="/asistenta" element={<Asistenta />} />
+            <Route path="/admin" element={user?.is_admin ? <AdminDashboard /> : <Navigate to="/" />} />
+            <Route path="/server/:serverId" element={user ? <ServerManagement /> : <Navigate to="/" />} />
+            <Route path="/wallet" element={user ? <WalletPage /> : <Navigate to="/" />} />
+            <Route path="/affiliate" element={user ? <AffiliatePage /> : <Navigate to="/" />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-right" />
