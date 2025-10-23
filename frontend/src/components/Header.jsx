@@ -67,7 +67,9 @@ const Header = () => {
                 <>
                   <Link to="/my-account" className="text-gray-300 hover:text-red-500 transition-colors" data-testid="nav-account">My Account</Link>
                   <Link to="/tickets" className="text-gray-300 hover:text-red-500 transition-colors" data-testid="nav-tickets">Tickets</Link>
-                  <Link to="/asistenta" className="text-gray-300 hover:text-red-500 transition-colors" data-testid="nav-support">Asistenta</Link>
+                  {user.is_admin && (
+                    <Link to="/admin" className="text-purple-400 hover:text-purple-300 transition-colors" data-testid="nav-admin">Admin</Link>
+                  )}
                   <Button
                     variant="ghost"
                     onClick={() => {
