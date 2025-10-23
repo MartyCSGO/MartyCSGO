@@ -443,6 +443,219 @@ async def update_ticket_status(ticket_id: str, status: str, current_user: dict =
     
     return {"success": True}
 
+# Admin Routes
+@api_router.get("/admin/stats")
+async def get_admin_stats(current_user: dict = Depends(get_current_user)):
+    if not current_user.get('is_admin', False):
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    total_users = await db.users.count_documents({})
+    total_orders = await db.orders.count_documents({})
+    pending_tickets = await db.tickets.count_documents({"status": "open"})
+    
+    # Calculate total revenue
+    orders = await db.orders.find({"payment_status": "completed"}, {"_id": 0, "final_price": 1}).to_list(10000)
+    total_revenue = sum([order.get('final_price', 0) for order in orders])
+    
+    return {
+        "total_users": total_users,
+        "total_orders": total_orders,
+        "total_revenue": total_revenue,
+        "pending_tickets": pending_tickets
+    }
+
+@api_router.get("/admin/users")
+async def get_all_users(current_user: dict = Depends(get_current_user)):
+    if not current_user.get('is_admin', False):
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(10000)
+    return users
+
+@api_router.get("/admin/coupons")
+async def get_all_coupons(current_user: dict = Depends(get_current_user)):
+    if not current_user.get('is_admin', False):
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    coupons = await db.coupons.find({}, {"_id": 0}).to_list(1000)
+    return coupons
+
+class CouponCreate(BaseModel):
+    code: str
+    discount_percent: int
+    expiry_days: int
+    max_uses: int = 100
+
+@api_router.post("/admin/coupons")
+async def create_coupon(coupon_data: CouponCreate, current_user: dict = Depends(get_current_user)):
+    if not current_user.get('is_admin', False):
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    coupon = Coupon(
+        code=coupon_data.code.upper(),
+        discount_percent=coupon_data.discount_percent,
+        expiry_date=datetime.now(timezone.utc) + timedelta(days=coupon_data.expiry_days),
+        max_uses=coupon_data.max_uses
+    )
+    
+    doc = coupon.model_dump()
+    doc['expiry_date'] = doc['expiry_date'].isoformat()
+    await db.coupons.insert_one(doc)
+    
+    return coupon
+
+class CouponUpdate(BaseModel):
+    active: bool
+
+@api_router.patch("/admin/coupons/{coupon_id}")
+async def update_coupon(coupon_id: str, coupon_update: CouponUpdate, current_user: dict = Depends(get_current_user)):
+    if not current_user.get('is_admin', False):
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    await db.coupons.update_one(
+        {"id": coupon_id},
+        {"$set": {"active": coupon_update.active}}
+    )
+    
+    return {"success": True}
+
+# Server Management Routes
+class GameServer(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    order_id: str
+    game_type: str
+    plan_name: str
+    server_ip: str = "192.168.1.100"
+    server_port: int = 27015
+    ftp_host: str = "ftp.gamehost.ro"
+    ftp_username: str
+    ftp_password: str
+    status: str = "running"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    expires_at: datetime
+    auto_renew: bool = True
+
+@api_router.get("/servers/my")
+async def get_my_servers(current_user: dict = Depends(get_current_user)):
+    servers = await db.servers.find({"user_id": current_user['id']}, {"_id": 0}).to_list(1000)
+    return servers
+
+@api_router.get("/servers/{server_id}")
+async def get_server(server_id: str, current_user: dict = Depends(get_current_user)):
+    server = await db.servers.find_one({"id": server_id, "user_id": current_user['id']}, {"_id": 0})
+    if not server:
+        raise HTTPException(status_code=404, detail="Server not found")
+    return server
+
+class ServerAction(BaseModel):
+    action: str
+
+@api_router.post("/servers/{server_id}/action")
+async def perform_server_action(server_id: str, action: ServerAction, current_user: dict = Depends(get_current_user)):
+    server = await db.servers.find_one({"id": server_id, "user_id": current_user['id']}, {"_id": 0})
+    if not server:
+        raise HTTPException(status_code=404, detail="Server not found")
+    
+    new_status = "running" if action.action == "start" else "stopped" if action.action == "stop" else server['status']
+    
+    await db.servers.update_one(
+        {"id": server_id},
+        {"$set": {"status": new_status}}
+    )
+    
+    return {"success": True, "status": new_status}
+
+@api_router.get("/servers/{server_id}/stats")
+async def get_server_stats(server_id: str, current_user: dict = Depends(get_current_user)):
+    server = await db.servers.find_one({"id": server_id, "user_id": current_user['id']}, {"_id": 0})
+    if not server:
+        raise HTTPException(status_code=404, detail="Server not found")
+    
+    # Mock stats - in production would query actual server
+    import random
+    return {
+        "cpu_usage": random.randint(10, 80),
+        "ram_usage": random.randint(30, 90),
+        "disk_usage": random.randint(20, 70),
+        "uptime": random.randint(3600, 86400),
+        "players_online": random.randint(0, 20),
+        "players_max": 32
+    }
+
+# Notifications Routes
+class Notification(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    title: str
+    message: str
+    type: str = "info"
+    read: bool = False
+    link: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+@api_router.get("/notifications/my")
+async def get_my_notifications(current_user: dict = Depends(get_current_user)):
+    notifications = await db.notifications.find({"user_id": current_user['id']}, {"_id": 0}).sort("created_at", -1).limit(50).to_list(50)
+    return notifications
+
+@api_router.patch("/notifications/{notif_id}/read")
+async def mark_notification_read(notif_id: str, current_user: dict = Depends(get_current_user)):
+    await db.notifications.update_one(
+        {"id": notif_id, "user_id": current_user['id']},
+        {"$set": {"read": True}}
+    )
+    return {"success": True}
+
+# Wallet Routes  
+class WalletTopUp(BaseModel):
+    amount: float
+
+@api_router.post("/wallet/topup")
+async def topup_wallet(topup: WalletTopUp, current_user: dict = Depends(get_current_user)):
+    # In production, integrate with payment gateway
+    new_balance = current_user.get('wallet_balance', 0) + topup.amount
+    
+    await db.users.update_one(
+        {"id": current_user['id']},
+        {"$set": {"wallet_balance": new_balance}}
+    )
+    
+    # Create transaction record
+    transaction = {
+        "id": str(uuid.uuid4()),
+        "user_id": current_user['id'],
+        "amount": topup.amount,
+        "type": "credit",
+        "description": "Wallet top-up",
+        "balance_after": new_balance,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.wallet_transactions.insert_one(transaction)
+    
+    return {"success": True, "new_balance": new_balance}
+
+@api_router.get("/wallet/transactions")
+async def get_wallet_transactions(current_user: dict = Depends(get_current_user)):
+    transactions = await db.wallet_transactions.find({"user_id": current_user['id']}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return transactions
+
+# Affiliate Routes
+@api_router.get("/affiliate/stats")
+async def get_affiliate_stats(current_user: dict = Depends(get_current_user)):
+    referrals = await db.users.count_documents({"referred_by": current_user['referral_code']})
+    earnings = await db.affiliate_earnings.find({"referrer_id": current_user['id']}, {"_id": 0}).to_list(1000)
+    total_earned = sum([e.get('commission', 0) for e in earnings])
+    
+    return {
+        "referral_code": current_user.get('referral_code', ''),
+        "total_referrals": referrals,
+        "total_earned": total_earned,
+        "earnings": earnings
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
