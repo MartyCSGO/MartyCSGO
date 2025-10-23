@@ -61,7 +61,7 @@ const MyAccount = () => {
         <h1 className="text-5xl font-bold neon-red mb-12 text-center" data-testid="account-title">Contul Meu</h1>
 
         <Tabs defaultValue="profile" className="w-full">
-          <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-2 bg-gray-800 mb-12">
+          <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-4 bg-gray-800 mb-12">
             <TabsTrigger value="profile" className="text-lg" data-testid="tab-profile">
               <User className="w-4 h-4 mr-2" />
               Profil
@@ -69,6 +69,13 @@ const MyAccount = () => {
             <TabsTrigger value="orders" className="text-lg" data-testid="tab-orders">
               <Package className="w-4 h-4 mr-2" />
               Comenzi
+            </TabsTrigger>
+            <TabsTrigger value="servers" className="text-lg" data-testid="tab-servers">
+              <Server className="w-4 h-4 mr-2" />
+              Servere
+            </TabsTrigger>
+            <TabsTrigger value="quick" className="text-lg" data-testid="tab-quick">
+              Quick
             </TabsTrigger>
           </TabsList>
 
