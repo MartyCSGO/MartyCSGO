@@ -155,6 +155,67 @@ const MyAccount = () => {
               </div>
             )}
           </TabsContent>
+
+          <TabsContent value="servers">
+            {loading ? (
+              <div className="text-center py-12">
+                <div className="text-red-500 text-xl animate-pulse">Loading...</div>
+              </div>
+            ) : servers.length === 0 ? (
+              <Card className="glass-red p-12 text-center" data-testid="no-servers">
+                <Server className="w-16 h-16 text-red-500 mx-auto mb-4" />
+                <p className="text-gray-400 text-lg">Nu ai servere active</p>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {servers.map((server) => (
+                  <Card key={server.id} className="glass-red p-6" data-testid={`server-card-${server.id}`}>
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h3 className="text-xl font-bold text-white">{server.plan_name}</h3>
+                        <p className="text-gray-400">{server.game_type}</p>
+                      </div>
+                      <Badge className={server.status === 'running' ? 'bg-green-600' : 'bg-red-600'}>
+                        {server.status === 'running' ? 'Activ' : 'Oprit'}
+                      </Badge>
+                    </div>
+                    <div className="space-y-2 mb-4">
+                      <p className="text-gray-400 text-sm">IP: <span className="text-white font-mono">{server.server_ip}:{server.server_port}</span></p>
+                      <p className="text-gray-400 text-sm">Expiră: <span className="text-white">{new Date(server.expires_at).toLocaleDateString('ro-RO')}</span></p>
+                    </div>
+                    <Link to={`/server/${server.id}`}>
+                      <Button className="w-full bg-red-600 hover:bg-red-700">
+                        <Settings className="w-4 h-4 mr-2" />
+                        Gestionează Server
+                      </Button>
+                    </Link>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="quick">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Link to="/wallet">
+                <Card className="glass-red p-8 text-center hover:scale-105 transition-transform cursor-pointer">
+                  <Wallet className="w-16 h-16 text-red-500 mx-auto mb-4" />
+                  <h3 className="text-2xl font-bold text-white mb-2">Portofel</h3>
+                  <p className="text-gray-400 mb-4">Sold: ${user?.wallet_balance?.toFixed(2) || '0.00'}</p>
+                  <Button className="bg-red-600 hover:bg-red-700">Vizualizează</Button>
+                </Card>
+              </Link>
+
+              <Link to="/affiliate">
+                <Card className="glass-red p-8 text-center hover:scale-105 transition-transform cursor-pointer">
+                  <Share2 className="w-16 h-16 text-red-500 mx-auto mb-4" />
+                  <h3 className="text-2xl font-bold text-white mb-2">Program Afiliere</h3>
+                  <p className="text-gray-400 mb-4">Câștigă 10% comision</p>
+                  <Button className="bg-red-600 hover:bg-red-700">Detalii</Button>
+                </Card>
+              </Link>
+            </div>
+          </TabsContent>
         </Tabs>
       </div>
     </div>
