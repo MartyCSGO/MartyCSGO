@@ -94,30 +94,36 @@ const Home = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             <Link to="/gazduire">
-              <Card className="glass-red p-8 text-center space-y-4 hover:scale-110 transition-transform cursor-pointer pulse-glow" data-testid="game-card-cs16">
-                <div className="text-6xl font-bold neon-red">CS 1.6</div>
-                <p className="text-gray-400">Counter-Strike 1.6</p>
-                <Button className="w-full bg-red-600 hover:bg-red-700" data-testid="game-card-cs16-button">
+              <Card className="game-card-bg glass-red p-8 text-center space-y-4 hover:scale-110 transition-transform cursor-pointer pulse-glow h-64 flex flex-col justify-center" 
+                    style={{backgroundImage: 'url(https://images.unsplash.com/photo-1632017734927-48988a0efae7?w=600)'}}
+                    data-testid="game-card-cs16">
+                <div className="text-6xl font-bold neon-red-strong text-readable">CS 1.6</div>
+                <p className="text-white font-semibold text-readable">Counter-Strike 1.6</p>
+                <Button className="w-full bg-red-600 hover:bg-red-700 neon-glow" data-testid="game-card-cs16-button">
                   Vezi Planuri
                 </Button>
               </Card>
             </Link>
 
             <Link to="/gazduire">
-              <Card className="glass-red p-8 text-center space-y-4 hover:scale-110 transition-transform cursor-pointer pulse-glow" data-testid="game-card-cs2">
-                <div className="text-6xl font-bold neon-red">CS2</div>
-                <p className="text-gray-400">Counter-Strike 2</p>
-                <Button className="w-full bg-red-600 hover:bg-red-700" data-testid="game-card-cs2-button">
+              <Card className="game-card-bg glass-red p-8 text-center space-y-4 hover:scale-110 transition-transform cursor-pointer pulse-glow h-64 flex flex-col justify-center" 
+                    style={{backgroundImage: 'url(https://images.unsplash.com/photo-1685914963658-11d4c18527c1?w=600)'}}
+                    data-testid="game-card-cs2">
+                <div className="text-6xl font-bold neon-red-strong text-readable">CS2</div>
+                <p className="text-white font-semibold text-readable">Counter-Strike 2</p>
+                <Button className="w-full bg-red-600 hover:bg-red-700 neon-glow" data-testid="game-card-cs2-button">
                   Vezi Planuri
                 </Button>
               </Card>
             </Link>
 
             <Link to="/gazduire">
-              <Card className="glass-red p-8 text-center space-y-4 hover:scale-110 transition-transform cursor-pointer pulse-glow" data-testid="game-card-fivem">
-                <div className="text-5xl font-bold neon-red">FiveM</div>
-                <p className="text-gray-400">GTA V Multiplayer</p>
-                <Button className="w-full bg-red-600 hover:bg-red-700" data-testid="game-card-fivem-button">
+              <Card className="game-card-bg glass-red p-8 text-center space-y-4 hover:scale-110 transition-transform cursor-pointer pulse-glow h-64 flex flex-col justify-center" 
+                    style={{backgroundImage: 'url(https://images.unsplash.com/photo-1599604079629-bb0dfe72f847?w=600)'}}
+                    data-testid="game-card-fivem">
+                <div className="text-5xl font-bold neon-red-strong text-readable">FiveM</div>
+                <p className="text-white font-semibold text-readable">GTA V Multiplayer</p>
+                <Button className="w-full bg-red-600 hover:bg-red-700 neon-glow" data-testid="game-card-fivem-button">
                   Vezi Planuri
                 </Button>
               </Card>
