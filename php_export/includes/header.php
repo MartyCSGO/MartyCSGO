@@ -5,9 +5,9 @@
             <nav>
                 <ul>
                     <li><a href="index.php">Acasa</a></li>
-                    <li><a href="hosting.php">Gazduire</a></li>
+                    <li><a href="clientarea.php">Clientarea</a></li>
+                    <li><a href="hosting.php">Gazduire Jocuri</a></li>
                     <li><a href="asistenta.php">Asistenta</a></li>
-                    <li><a href="contact.php">Contact</a></li>
                 </ul>
             </nav>
         </div>
