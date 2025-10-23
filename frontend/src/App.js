@@ -8,6 +8,10 @@ import HostingGames from "./pages/HostingGames";
 import MyAccount from "./pages/MyAccount";
 import Tickets from "./pages/Tickets";
 import Asistenta from "./pages/Asistenta";
+import AdminDashboard from "./pages/AdminDashboard";
+import ServerManagement from "./pages/ServerManagement";
+import WalletPage from "./pages/WalletPage";
+import AffiliatePage from "./pages/AffiliatePage";
 import { Toaster } from "./components/ui/sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
